@@ -25,15 +25,25 @@ docker compose up -d --build
 
 1. Create a **Compose** service pointing to this repository.
 2. Do **not** attach an HTTP domain or reverse proxy (SFTP uses raw TCP on port `2222`).
-3. Put your public keys (one per line) in a host file, e.g. `/mnt/backups/sftp-authorized_keys`.
+3. Prepare the host directories and `authorized_keys` file on the mini PC (`host-keys` and `backups` must be **directories**, while `authorized_keys` is a **file**):
+
+```bash
+mkdir -p /backup/data /backup/ssh/host-keys
+chmod 700 /backup/ssh/host-keys
+
+# Create the authorized_keys file and add one public key per line
+touch /backup/ssh/authorized_keys
+chmod 644 /backup/ssh/authorized_keys
+```
+
 4. Set environment variables in Dokploy:
    - `SFTP_USER=backup`
    - `SFTP_UID=1000` (match your host backup directory owner if needed)
    - `SFTP_GID=1000`
    - `SFTP_PORT=2222`
-   - `BACKUP_DATA_DIR=/mnt/backups/sftp` (dedicated disk/mount on the mini PC)
-   - `HOST_KEYS_DIR=/mnt/backups/sftp-host-keys` (persists SSH host key across container recreations)
-   - `AUTHORIZED_KEYS_FILE=/mnt/backups/sftp-authorized_keys`
+   - `BACKUP_DATA_DIR=/backup/data` (dedicated disk/mount on the mini PC)
+   - `HOST_KEYS_DIR=/backup/ssh/host-keys` (persists SSH host key across container recreations)
+   - `AUTHORIZED_KEYS_FILE=/backup/ssh/authorized_keys`
 5. Deploy the stack.
 
 ## 4. Verify SFTP access and shell isolation
