@@ -1,0 +1,43 @@
+Port 2222
+HostKey /etc/ssh/host_keys/ssh_host_ed25519_key
+LogLevel VERBOSE
+
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+StrictModes yes
+MaxAuthTries 3
+MaxSessions 4
+MaxStartups 3:50:10
+PerSourceMaxStartups 2
+PerSourcePenalties yes
+PermitUserEnvironment no
+LoginGraceTime 30
+
+DisableForwarding yes
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+GatewayPorts no
+X11Forwarding no
+PermitTunnel no
+PermitTTY no
+UseDNS no
+
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+AllowGroups sftpusers
+
+Subsystem sftp internal-sftp
+
+Match Group sftpusers
+    ChrootDirectory /home/%u
+    ForceCommand internal-sftp -d /backups -u 0027
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTTY no
